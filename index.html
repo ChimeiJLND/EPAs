@@ -82,6 +82,7 @@
     border:1px solid #bbb; border-radius:6px; background:#fafafa; margin:4px;}
   .trust-pick.active{background:var(--accent); color:#fff; font-weight:bold; border-color:var(--accent);}
 
+  .print-text{display:none;}
   textarea{width:100%; min-height:56px; border:none; resize:vertical; font-size:14px; font-family:inherit;}
   #topicScenarioInput{min-height:32px; border:none; margin-top:2px; width:100%; resize:vertical; font-family:inherit; font-size:14px;}
   .qual-block{margin-bottom:2px;}
@@ -197,8 +198,10 @@
     .trust-pick.active{background:none !important; color:#000 !important;}
     .trust-pick.active::after{content:"✓"; font-size:16px; font-weight:bold;}
     .level-box{background:none; padding:0; page-break-inside:avoid; break-inside:avoid;}
-    textarea{border:none; resize:none; overflow:hidden;}
-    textarea::placeholder{color:transparent !important;}
+    /* 列印時不用文字框（高度會被截斷），改印一份完整展開的文字 */
+    textarea{display:none !important;}
+    .print-text{display:block !important; white-space:pre-wrap; word-break:break-word; overflow:visible; height:auto;
+      font-size:14px; line-height:1.6; min-height:40px; padding:2px 0;}
     @page{ size:A4; margin:14mm; }
   }
 </style>
@@ -1058,8 +1061,21 @@ function autoGrowTextarea(el){
 ['input','change'].forEach(evt=>{
   document.getElementById('sheet').addEventListener(evt, e=> e.target.classList && e.target.classList.remove('missing'));
 });
+// 列印用：每個文字框旁放一份「完整展開」的文字，內容再長都不會被截斷
+function syncPrintText(){
+  ['q1','q2','q3','topicScenarioInput'].forEach(id=>{
+    const ta = document.getElementById(id);
+    let m = ta.nextElementSibling;
+    if(!m || !m.classList.contains('print-text')){
+      m = document.createElement('div'); m.className = 'print-text';
+      ta.parentNode.insertBefore(m, ta.nextSibling);
+    }
+    m.textContent = ta.value;
+  });
+}
 window.addEventListener('beforeprint', ()=>{
   ['q1','q2','q3','topicScenarioInput'].forEach(id=> autoGrowTextarea(document.getElementById(id)));
+  syncPrintText();
 });
 
 </script>
